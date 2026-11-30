@@ -1,26 +1,32 @@
-# Miembros
 
-Integrante 1: Oscar Daniel Aguas Quiroz Documento: 1102577572
+# Sistema de Préstamos
 
-Integrante 2: Juan Diego Mendoza Torres Documento: 1029720696
+## Miembros
 
-Integrante 3: Sergio Tovar Vasquez Documento: 1027280991
-
-Integrante 4: Pablo Andres Niño Barreto Documento: 1052382006
+| Integrante | Nombre | Documento |
+|---|---|---|
+| Integrante 1 | Oscar Daniel Aguas Quiroz | 1102577572 |
+| Integrante 2 | Juan Diego Mendoza Torres | 1029720696 |
+| Integrante 3 | Sergio Tovar Vasquez | 1027280991 |
+| Integrante 4 | Pablo Andres Niño Barreto | 1052382006 |
 
 ---
 
-Laboratorio 6: Testing — Ingeniería de Software II, UNAL, 2026-II.
+**Laboratorio 6: Testing — Ingeniería de Software II, UNAL, 2026-II.**
 
 Proyecto Maven con Java 17 para el dominio de préstamo de equipos.
 
 [![CI](https://github.com/PninoB2005/Prestamos--grupo-3-/actions/workflows/ci.yml/badge.svg)](https://github.com/PninoB2005/Prestamos--grupo-3-/actions/workflows/ci.yml)
 
-## Integración continua (CI) — Laboratorio 7
+---
+
+# Integración continua (CI) — Laboratorio 7
 
 Se implementó un pipeline de integración continua utilizando **GitHub Actions**, con el objetivo de automatizar la compilación y ejecución de las pruebas del proyecto cada vez que se realizan cambios en el repositorio.
 
-### Configuración del pipeline
+Para esta actividad se tomó como base el proyecto desarrollado en el Laboratorio 6, conservando su código fuente y estructura. Posteriormente, se trasladó al repositorio correspondiente al Laboratorio 7, donde se configuró el proceso de integración continua.
+
+## Configuración del pipeline
 
 El workflow se encuentra en `.github/workflows/ci.yml` y tiene las siguientes características:
 
@@ -35,7 +41,38 @@ El workflow se encuentra en `.github/workflows/ci.yml` y tiene las siguientes ca
 | Comando de ejecución | `mvn -B verify` |
 | Eventos | Push a `main` y Pull Requests |
 
-### Etapas del pipeline
+## Archivo de configuración ci.yml
+
+La configuración implementada es la siguiente:
+
+```yaml
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Verify project
+        run: mvn -B verify
+```
+
+## Etapas del pipeline
 
 El pipeline ejecuta automáticamente los siguientes pasos:
 
@@ -47,7 +84,7 @@ El pipeline ejecuta automáticamente los siguientes pasos:
 6. **Post Descargar repositorio:** ejecuta las tareas de limpieza posteriores a la descarga del repositorio.
 7. **Complete job:** finaliza la ejecución del trabajo.
 
-### Resultados de integración continua
+## Resultados de integración continua
 
 La primera ejecución del pipeline se realizó correctamente después de incorporar el archivo `ci.yml` al repositorio.
 
@@ -62,7 +99,9 @@ Los resultados obtenidos fueron:
 | Estado de construcción | BUILD SUCCESS |
 | Estado del pipeline | Exitoso |
 
-### Diferencias entre la ejecución local y el runner
+La ejecución satisfactoria confirma que el proyecto puede compilarse y superar sus pruebas automatizadas en el entorno independiente proporcionado por GitHub Actions.
+
+## Diferencias entre la ejecución local y el runner
 
 La ejecución de las pruebas en el entorno local se realiza sobre el computador del desarrollador, que puede tener configuraciones, dependencias, variables de entorno y archivos adicionales que facilitan la ejecución del proyecto.
 
@@ -77,7 +116,7 @@ El runner permite detectar problemas que podrían pasar desapercibidos localment
 
 Por lo tanto, GitHub Actions permite verificar la reproducibilidad del proyecto y garantizar que las pruebas se ejecuten correctamente en un entorno independiente del computador del desarrollador.
 
-### Diferencias entre la ejecución local y GitHub Actions
+### Comparación entre la ejecución local y GitHub Actions
 
 Las pruebas se ejecutan tanto en el entorno local de desarrollo como en el runner proporcionado por GitHub Actions.
 
@@ -105,7 +144,7 @@ La insignia ubicada al inicio del README permite consultar visualmente el estado
 
 ---
 
-## Stack
+# Stack
 
 | Pieza requerida | Herramienta | Función |
 |---|---|---|
@@ -115,7 +154,7 @@ La insignia ubicada al inicio del README permite consultar visualmente el estado
 | Servidor HTTP de prueba | MockWebServer (4.12.0) | Responder peticiones HTTP reales en un servidor local de prueba. |
 | Cobertura | JaCoCo (0.8.12) | Medir ejecución de líneas y ramas y generar un informe HTML. |
 
-## Requisitos y ejecución
+# Requisitos y ejecución
 
 Instalar JDK 17 y Maven 3.9.x; comprobar `java -version` y `mvn -version`.
 
@@ -135,7 +174,7 @@ Surefire genera informes en `target/surefire-reports/`.
 
 JaCoCo genera el informe HTML en `target/site/jacoco/index.html` durante `verify`.
 
-## Organización
+# Organización
 
 - `src/main/java/domain`: reglas de negocio y contratos.
 - `src/main/java/data`: adaptadores de infraestructura.
@@ -145,11 +184,11 @@ El dominio no depende de bases de datos, red ni frameworks.
 
 ---
 
-## Parte 1 - Pruebas unitarias del dominio
+# Parte 1 - Pruebas unitarias del dominio
 
 Esta parte se enfoca en verificar las reglas de negocio del agregado `Prestamo` mediante pruebas unitarias, sin depender de conexiones de red, bases de datos ni frameworks externos.
 
-### Entidad Prestamo
+## Entidad Prestamo
 
 Se implementó la entidad `Prestamo`, que representa una solicitud de préstamo de equipos y contiene los siguientes atributos:
 
@@ -160,7 +199,7 @@ Se implementó la entidad `Prestamo`, que representa una solicitud de préstamo 
 - `fechaLimite`: fecha límite de devolución.
 - `renovaciones`: cantidad de renovaciones realizadas.
 
-### Estados del préstamo
+## Estados del préstamo
 
 Se implementó el enumerado `EstadoPrestamo` con los siguientes estados:
 
@@ -168,7 +207,7 @@ Se implementó el enumerado `EstadoPrestamo` con los siguientes estados:
 - `APROBADO`
 - `DEVUELTO`
 
-### Reglas de negocio
+## Reglas de negocio
 
 | Operación | Condición | Comportamiento |
 |---|---|---|
@@ -186,7 +225,7 @@ Las pruebas utilizan la estructura AAA:
 
 También se realizó una modificación intencional de una regla de negocio para comprobar que las pruebas detectaran el error, restaurando posteriormente la implementación original.
 
-## Parte 2 - Desarrollo guiado por pruebas (TDD)
+# Parte 2 - Desarrollo guiado por pruebas (TDD)
 
 Esta parte consiste en implementar la clase `CalculadoraMulta` utilizando la metodología Test-Driven Development (TDD).
 
@@ -196,7 +235,7 @@ Se trabaja mediante tres etapas:
 2. **Verde:** implementar el código mínimo necesario para superar la prueba.
 3. **Refactor:** mejorar la implementación manteniendo todas las pruebas aprobadas.
 
-### Reglas de cálculo
+## Reglas de cálculo
 
 La operación `calcular(fechaLimite, fechaDevolucion, esMonitor)` determina el valor de la multa de acuerdo con las siguientes reglas:
 
@@ -207,7 +246,7 @@ La operación `calcular(fechaLimite, fechaDevolucion, esMonitor)` determina el v
 | Multa máxima | $50.000 |
 | Estudiante monitor | Paga la mitad de la multa después de aplicar el tope. |
 
-### Ciclos de TDD
+## Ciclos de TDD
 
 Se desarrollaron cuatro ciclos de implementación, incorporando progresivamente cada regla de negocio.
 
@@ -222,7 +261,7 @@ Se verificaron los siguientes escenarios:
 
 Se utilizaron operaciones de fechas de Java para calcular los días de retraso y constantes para evitar números mágicos en la implementación.
 
-## Parte 3 - Dobles de prueba
+# Parte 3 - Dobles de prueba
 
 Esta parte tiene como objetivo verificar el comportamiento del caso de uso `SolicitarPrestamo` sin depender de una base de datos real ni de servicios externos.
 
@@ -236,7 +275,7 @@ Para ello, se definieron tres contratos mediante interfaces:
 
 También se implementó la excepción `EquipoNoDisponible`.
 
-### Caso de uso SolicitarPrestamo
+## Caso de uso SolicitarPrestamo
 
 El caso de uso recibe sus dependencias mediante inyección por constructor.
 
@@ -250,7 +289,7 @@ Su funcionamiento consiste en:
 6. Notificar al estudiante.
 7. Retornar el préstamo creado.
 
-### Escenarios de prueba
+## Escenarios de prueba
 
 Se implementaron tres pruebas utilizando Mockito:
 
@@ -260,11 +299,11 @@ Se implementaron tres pruebas utilizando Mockito:
 
 Estas pruebas permiten comprobar tanto los resultados como las interacciones entre los componentes del caso de uso.
 
-## Parte 4 - Pruebas de integración HTTP
+# Parte 4 - Pruebas de integración HTTP
 
 Esta parte se enfoca en verificar la integración entre el cliente HTTP, la conversión de JSON, el adaptador y un servidor HTTP local de prueba.
 
-### Adaptador HTTP
+## Adaptador HTTP
 
 Se implementó la clase `DisponibilidadEquiposHttp`, que implementa el contrato `DisponibilidadEquipos` y permite consultar la disponibilidad de los equipos mediante una API REST.
 
@@ -276,7 +315,7 @@ Se utilizaron las siguientes herramientas:
 - Jackson: biblioteca para procesar y deserializar las respuestas JSON.
 - MockWebServer: servidor HTTP local para simular las respuestas del servicio.
 
-### Petición HTTP
+## Petición HTTP
 
 El adaptador realiza una solicitud GET con la siguiente estructura:
 
@@ -294,7 +333,7 @@ Ejemplo de respuesta JSON:
 }
 ```
 
-### Manejo de respuestas HTTP
+## Manejo de respuestas HTTP
 
 | Respuesta | Comportamiento |
 |---|---|
@@ -304,7 +343,7 @@ Ejemplo de respuesta JSON:
 | Otro código HTTP | Lanza `ServicioNoDisponible` con el código correspondiente. |
 | Error de red | Lanza `ServicioNoDisponible` con el mensaje del error. |
 
-### Pruebas de integración HTTP
+## Pruebas de integración HTTP
 
 Se implementaron cuatro escenarios utilizando MockWebServer:
 
@@ -313,7 +352,7 @@ Se implementaron cuatro escenarios utilizando MockWebServer:
 3. **Equipo inexistente:** verifica que una respuesta HTTP 404 retorne `false`.
 4. **Error del servidor:** verifica que una respuesta HTTP 500 genere `ServicioNoDisponible` con el mensaje `HTTP 500`.
 
-### Integración de extremo a extremo
+## Integración de extremo a extremo
 
 Se implementó una prueba que integra los siguientes componentes:
 
@@ -325,17 +364,17 @@ Se implementó una prueba que integra los siguientes componentes:
 
 La prueba verifica que, cuando el servicio HTTP indica que el equipo está disponible, se crea el préstamo y queda almacenado correctamente en el repositorio en memoria.
 
-### Fake del repositorio
+## Fake del repositorio
 
 Se implementó `PrestamoRepositoryEnMemoria`, que utiliza una lista para almacenar los préstamos y un contador para generar identificadores consecutivos.
 
 Esto permite comprobar el almacenamiento real de los préstamos durante las pruebas sin utilizar una base de datos.
 
-## Parte 5 - Cobertura y calidad de las pruebas
+# Parte 5 - Cobertura y calidad de las pruebas
 
 Esta parte busca evaluar qué proporción del código está siendo ejecutada por las pruebas y comprobar si estas son capaces de detectar errores introducidos intencionalmente.
 
-### Medición de cobertura
+## Medición de cobertura
 
 Se utiliza JaCoCo para generar informes de cobertura de líneas y ramas del proyecto.
 
@@ -352,7 +391,7 @@ Las metas establecidas por el laboratorio son:
 - Al menos 90 % de cobertura de líneas en `domain`.
 - Al menos 80 % de cobertura de líneas en `data`.
 
-### Pruebas de mutación manual
+## Pruebas de mutación manual
 
 Se deben realizar modificaciones intencionales en el código para comprobar si las pruebas detectan los errores.
 
@@ -364,7 +403,7 @@ Los mutantes establecidos son:
 
 Después de cada modificación se ejecutan las pruebas y se registra si el mutante fue detectado o sobrevivió. Finalmente, se restaura el código original.
 
-### Resultados de cobertura
+## Resultados de cobertura
 
 Tras ejecutar `mvn clean verify`, JaCoCo reportó la siguiente cobertura de líneas:
 
@@ -378,6 +417,26 @@ Las 23 pruebas se ejecutan sin fallos ni errores.
 
 Durante la medición se identificó que el constructor `ServicioNoDisponible(String, Throwable)`, utilizado cuando falla el procesamiento de la respuesta, no estaba siendo ejercitado. Para cubrir ese camino se agregó la prueba `DataAdditionalTest`, que simula una respuesta HTTP 200 con un cuerpo JSON inválido y comprueba que se lance `ServicioNoDisponible` conservando la causa original. Con esta prueba la cobertura del paquete `data` pasó de 75 % a 89 %, superando el mínimo exigido.
 
-### Resultados de la mutación
+## Resultados de la mutación
 
-Cada mutante se aplicó por
+Cada mutante se aplica de manera individual y se ejecutan las pruebas correspondientes para comprobar si la modificación es detectada.
+
+| Mutante | Modificación | Resultado |
+|---|---|---|
+| Mutante 1 | Cambiar `renovaciones < 1` por `renovaciones < 2`. | Pendiente de documentar. |
+| Mutante 2 | Cambiar el límite máximo de la multa de $50.000 a $60.000. | Pendiente de documentar. |
+| Mutante 3 | Cambiar la condición HTTP 404 por HTTP 400. | Pendiente de documentar. |
+
+Una vez finalizadas las pruebas de mutación, se deben registrar los resultados obtenidos y restaurar la implementación original.
+
+---
+
+# Repositorio
+
+**GitHub:** https://github.com/PninoB2005/Prestamos--grupo-3-
+
+**Ingeniería de Software II**
+
+**Universidad Nacional de Colombia**
+
+**Laboratorio 7 — CI/CD con GitHub Actions**
