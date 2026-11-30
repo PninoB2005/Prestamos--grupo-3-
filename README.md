@@ -62,6 +62,21 @@ Los resultados obtenidos fueron:
 | Estado de construcción | BUILD SUCCESS |
 | Estado del pipeline | Exitoso |
 
+### Diferencias entre la ejecución local y el runner
+
+La ejecución de las pruebas en el entorno local se realiza sobre el computador del desarrollador, que puede tener configuraciones, dependencias, variables de entorno y archivos adicionales que facilitan la ejecución del proyecto.
+
+Por otra parte, GitHub Actions ejecuta las pruebas en un runner, que proporciona un entorno limpio y aislado, donde se descarga el repositorio y se configura Java 17 junto con Maven. Esto permite comprobar que el proyecto puede compilarse y ejecutarse sin depender de configuraciones particulares del equipo de desarrollo.
+
+El runner permite detectar problemas que podrían pasar desapercibidos localmente, entre ellos:
+
+1. **Archivos no versionados:** el proyecto puede funcionar localmente gracias a archivos que existen en el computador, pero que no fueron agregados al repositorio.
+2. **Dependencias o configuraciones locales:** pueden existir librerías, herramientas o variables de entorno instaladas únicamente en el equipo del desarrollador.
+3. **Diferencias entre sistemas operativos:** Linux distingue entre mayúsculas y minúsculas en los nombres de archivos, lo que puede ocasionar errores que no aparecen en Windows.
+4. **Diferencias de versiones:** el proyecto puede funcionar con una versión de Java instalada localmente, pero fallar cuando se ejecuta con la versión configurada en el runner.
+
+Por lo tanto, GitHub Actions permite verificar la reproducibilidad del proyecto y garantizar que las pruebas se ejecuten correctamente en un entorno independiente del computador del desarrollador.
+
 ### Diferencias entre la ejecución local y GitHub Actions
 
 Las pruebas se ejecutan tanto en el entorno local de desarrollo como en el runner proporcionado por GitHub Actions.
