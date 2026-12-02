@@ -431,6 +431,38 @@ Una vez finalizadas las pruebas de mutación, se deben registrar los resultados 
 
 ---
 
+# Parte 3(c) - Umbral de cobertura como puerta de calidad
+
+Se configuró un umbral mínimo de cobertura que hace **fallar la construcción** si la cobertura de líneas del proyecto baja del 80 %. La verificación se integró en el plugin JaCoCo mediante la meta `check`, ligada a la fase `verify` del ciclo de Maven:
+
+```xml
+<execution>
+    <id>check</id>
+    <phase>verify</phase>
+    <goals><goal>check</goal></goals>
+    <configuration>
+        <rules>
+            <rule>
+                <element>BUNDLE</element>
+                <limits>
+                    <limit>
+                        <counter>LINE</counter>
+                        <value>COVEREDRATIO</value>
+                        <minimum>0.80</minimum>
+                    </limit>
+                </limits>
+            </rule>
+        </rules>
+    </configuration>
+</execution>
+```
+
+Dado que la verificación ocurre en la fase `verify`, el comando del pipeline `mvn -B verify` ejecuta las pruebas, genera el reporte de cobertura y aplica la puerta de calidad en una sola invocación. Si la cobertura de líneas cae por debajo del 80 %, Maven termina con `BUILD FAILURE` y el pipeline queda en rojo.
+
+La cobertura actual del proyecto (96 % de líneas en total) supera ampliamente el umbral, por lo que la construcción finaliza con `All coverage checks have been met` y `BUILD SUCCESS`.
+
+---
+
 # Repositorio
 
 **GitHub:** https://github.com/PninoB2005/Prestamos--grupo-3-
