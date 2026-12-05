@@ -39,4 +39,5 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             target/*.jar \
             --verify-tag \
-            --generate-notes
+            --generate-notes \
+            --prerelease
