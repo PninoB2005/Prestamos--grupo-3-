@@ -463,6 +463,79 @@ La cobertura actual del proyecto (96 % de líneas en total) supera ampliamente e
 
 ---
 
+# Parte 3(d) - Reporte de cobertura como artefacto
+
+Al final del job `test` se publican los reportes generados durante la construcción como artefacto descargable desde la página de la ejecución. Se incluyen el reporte HTML de cobertura de JaCoCo (`target/site/jacoco`) y los reportes de pruebas de Surefire (`target/surefire-reports`):
+
+```yaml
+- name: Subir reportes (pruebas y cobertura)
+  if: always()
+  uses: actions/upload-artifact@v7
+  with:
+    name: reportes-${{ matrix.java }}
+    path: |
+      target/site/jacoco/
+      target/surefire-reports/
+```
+
+La cláusula `if: always()` garantiza que los reportes se suban incluso cuando las pruebas fallan. El reporte de cobertura se abre desde `jacoco/index.html` tras descargar el artefacto.
+
+---
+
+# Parte 4 - Pipeline de varias etapas
+
+El workflow `ci.yml` se reescribió con dos jobs encadenados:
+
+| Job | Descripción |
+|---|---|
+| `test` | Ejecuta `mvn -B verify` (pruebas + puerta de cobertura) sobre una **matriz** de Java 17 y 21, y publica los reportes como artefacto. |
+| `build` | Depende de `test` (`needs: test`), empaqueta la aplicación con `mvn -B package` y publica el `.jar` como artefacto `aplicacion`. |
+
+La matriz de versiones (`17` y `21`) permite comprobar que el proyecto compila y pasa las pruebas en más de una versión de Java. El paso `java -version` deja visible en el log la versión utilizada en cada variante de la matriz. El job `build` solo se ejecuta si todas las variantes de `test` terminan en verde, reflejando la dependencia entre etapas.
+
+```yaml
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: ['17', '21']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - run: java -version
+      - run: mvn -B verify
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reportes-${{ matrix.java }}
+          path: |
+            target/site/jacoco/
+            target/surefire-reports/
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B package -DskipTests
+      - uses: actions/upload-artifact@v7
+        with:
+          name: aplicacion
+          path: target/*.jar
+```
+
+---
+
 # Repositorio
 
 **GitHub:** https://github.com/PninoB2005/Prestamos--grupo-3-
