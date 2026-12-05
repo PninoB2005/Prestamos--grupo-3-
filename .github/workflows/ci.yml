@@ -27,6 +27,16 @@ jobs:
 
       - name: Ejecutar pruebas y verificar cobertura
         run: mvn -B verify
+      
+      - name: Verificar enmascaramiento del secreto
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+        run: |
+          if [ -z "$JWT_SECRET" ]; then
+            echo "::error::JWT_SECRET no configurado"
+            exit 1
+          fi
+          echo "Secreto de demostracion: $JWT_SECRET"
 
       - name: Subir reportes (pruebas y cobertura)
         if: always()
